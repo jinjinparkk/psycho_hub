@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { allQuizData } from "@/data";
 import Link from "next/link";
 import type { Metadata } from "next";
+import ProfileEditForm from "@/components/ProfileEditForm";
 
 export const metadata: Metadata = {
   title: "내 프로필 | PsychoHub",
@@ -39,8 +40,9 @@ export default async function ProfilePage() {
         <h1 className="text-xl font-extrabold text-gray-900">{profile?.username ?? "익명"}</h1>
         <p className="text-sm text-gray-400 mt-1">{userData.user.email}</p>
         <p className="text-xs text-gray-300 mt-1">
-          가입일: {new Date(profile?.created_at ?? userData.user.created_at).toLocaleDateString("ko-KR")}
+          가입일: {new Date(profile?.created_at ?? userData.user.created_at!).toLocaleDateString("ko-KR")}
         </p>
+        <ProfileEditForm profile={profile} userId={userData.user.id} />
       </div>
 
       {/* 테스트 기록 */}

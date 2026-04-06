@@ -18,6 +18,16 @@ export default function CommentSection({ postId, initialComments, currentUserId 
   const [submitting, setSubmitting] = useState(false);
   const supabase = createClient();
 
+  async function handleDeleteComment(commentId: string) {
+    const { error } = await supabase.from("comments").delete().eq("id", commentId);
+    if (error) {
+      toast.error("삭제에 실패했어요.");
+    } else {
+      setComments((prev) => prev.filter((c) => c.id !== commentId));
+      toast.success("댓글이 삭제됐어요.");
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!currentUserId) {
@@ -27,13 +37,15 @@ export default function CommentSection({ postId, initialComments, currentUserId 
     if (!text.trim()) return;
     setSubmitting(true);
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("comments")
       .insert({ post_id: postId, user_id: currentUserId, content: text.trim() })
       .select("*, profiles(username, avatar_emoji)")
       .single();
 
-    if (data) {
+    if (error) {
+      toast.error("댓글 등록에 실패했어요. 다시 시도해주세요.");
+    } else if (data) {
       setComments((prev) => [...prev, data as Comment]);
       setText("");
     }
@@ -61,6 +73,14 @@ export default function CommentSection({ postId, initialComments, currentUserId 
                   {c.profiles?.username ?? "익명"}
                 </span>
                 <span className="text-xs text-gray-400">{timeAgo(c.created_at)}</span>
+                {currentUserId === c.user_id && (
+                  <button
+                    onClick={() => handleDeleteComment(c.id)}
+                    className="ml-auto text-xs text-gray-300 hover:text-red-400 transition"
+                  >
+                    삭제
+                  </button>
+                )}
               </div>
               <p className="text-sm text-gray-700 leading-relaxed">{c.content}</p>
             </div>

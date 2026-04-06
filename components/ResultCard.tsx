@@ -49,8 +49,7 @@ export default function ResultCard({ result, quizSlug, quizTitle, scores }: Prop
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) return;
 
-    // 결과 저장
-    const { data: resultRow } = await supabase
+    const { data: resultRow, error: resultError } = await supabase
       .from("test_results")
       .insert({
         test_slug: quizSlug,
@@ -62,14 +61,22 @@ export default function ResultCard({ result, quizSlug, quizTitle, scores }: Prop
       .select()
       .single();
 
-    if (!resultRow) return;
+    if (resultError || !resultRow) {
+      toast.error("공유에 실패했어요. 다시 시도해주세요.");
+      return;
+    }
 
-    // 포스트 생성
-    await supabase.from("posts").insert({
+    const { error: postError } = await supabase.from("posts").insert({
       result_id: resultRow.id,
       user_id: userData.user.id,
       comment: comment || null,
     });
+
+    if (postError) {
+      toast.error("공유에 실패했어요. 다시 시도해주세요.");
+    } else {
+      toast.success("커뮤니티에 공유했어요! 🎉");
+    }
   }
 
   return (

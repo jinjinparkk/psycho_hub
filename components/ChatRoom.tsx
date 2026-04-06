@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import type { ChatMessage } from "@/types";
 import { timeAgo } from "@/lib/utils";
+import { toast } from "sonner";
 
 interface Props {
   roomId: string;
@@ -71,14 +72,18 @@ export default function ChatRoom({
     if (!text.trim() || !nickname) return;
     setSubmitting(true);
 
-    await supabase.from("chat_messages").insert({
+    const { error } = await supabase.from("chat_messages").insert({
       room_id: roomId,
       user_id: currentUserId ?? null,
       nickname,
       content: text.trim(),
     });
 
-    setText("");
+    if (error) {
+      toast.error("메시지 전송에 실패했어요.");
+    } else {
+      setText("");
+    }
     setSubmitting(false);
   }
 

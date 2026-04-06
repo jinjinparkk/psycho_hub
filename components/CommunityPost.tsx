@@ -16,7 +16,19 @@ interface Props {
 export default function CommunityPost({ post, currentUserId }: Props) {
   const [liked, setLiked] = useState(post.user_liked ?? false);
   const [likeCount, setLikeCount] = useState(post.like_count ?? 0);
+  const [deleted, setDeleted] = useState(false);
   const supabase = createClient();
+
+  async function handleDelete() {
+    if (!confirm("포스트를 삭제할까요?")) return;
+    const { error } = await supabase.from("posts").delete().eq("id", post.id);
+    if (error) {
+      toast.error("삭제에 실패했어요. 다시 시도해주세요.");
+    } else {
+      setDeleted(true);
+      toast.success("포스트가 삭제됐어요.");
+    }
+  }
 
   const result = post.test_results
     ? allQuizData[post.test_results.test_slug]?.results[post.test_results.result_type]
@@ -27,18 +39,23 @@ export default function CommunityPost({ post, currentUserId }: Props) {
       toast.error("좋아요를 누르려면 로그인이 필요해요!");
       return;
     }
-    if (liked) {
-      await supabase.from("likes").delete().match({ post_id: post.id, user_id: currentUserId });
-      setLiked(false);
-      setLikeCount((c) => c - 1);
-    } else {
-      await supabase.from("likes").insert({ post_id: post.id, user_id: currentUserId });
-      setLiked(true);
-      setLikeCount((c) => c + 1);
+    const prevLiked = liked;
+    const prevCount = likeCount;
+    setLiked(!liked);
+    setLikeCount((c) => (liked ? c - 1 : c + 1));
+
+    const { error } = liked
+      ? await supabase.from("likes").delete().match({ post_id: post.id, user_id: currentUserId })
+      : await supabase.from("likes").insert({ post_id: post.id, user_id: currentUserId });
+
+    if (error) {
+      setLiked(prevLiked);
+      setLikeCount(prevCount);
+      toast.error("잠시 후 다시 시도해주세요.");
     }
   }
 
-  if (!result || !post.test_results) return null;
+  if (!result || !post.test_results || deleted) return null;
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition">
@@ -83,6 +100,14 @@ export default function CommunityPost({ post, currentUserId }: Props) {
           <Link href={`/community/${post.id}`} className="flex items-center gap-1 text-sm text-gray-400 hover:text-purple-500 transition">
             💬 {post.comment_count}
           </Link>
+          {currentUserId === post.user_id && (
+            <button
+              onClick={handleDelete}
+              className="text-xs text-gray-300 hover:text-red-400 transition"
+            >
+              삭제
+            </button>
+          )}
         </div>
       </div>
     </div>
