@@ -6,6 +6,7 @@ import type { Post } from "@/types";
 import { timeAgo } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { allQuizData } from "@/data";
+import { toast } from "sonner";
 
 interface Props {
   post: Post;
@@ -23,7 +24,7 @@ export default function CommunityPost({ post, currentUserId }: Props) {
 
   async function toggleLike() {
     if (!currentUserId) {
-      alert("좋아요를 누르려면 로그인이 필요해요!");
+      toast.error("좋아요를 누르려면 로그인이 필요해요!");
       return;
     }
     if (liked) {

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ResultType } from "@/types";
 import ShareModal from "./ShareModal";
 import { createClient } from "@/lib/supabase/client";
+import { toast } from "sonner";
 
 interface Props {
   result: ResultType;
@@ -40,7 +41,7 @@ export default function ResultCard({ result, quizSlug, quizTitle, scores }: Prop
       navigator.share({ title: `${quizTitle} — ${result.emoji} ${result.title}`, url });
     } else {
       navigator.clipboard.writeText(url);
-      alert("링크가 복사되었습니다!");
+      toast.success("링크가 복사되었습니다!");
     }
   }
 

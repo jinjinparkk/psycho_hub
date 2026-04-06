@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import Link from "next/link";
+import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
   title: {
@@ -30,6 +31,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-[#faf8ff]">
         <Nav />
+        <Toaster position="top-center" richColors />
         <div className="flex-1">{children}</div>
         <footer className="border-t border-gray-100 bg-white mt-12 py-6 px-4 text-center text-xs text-gray-400">
           <p className="mb-1">

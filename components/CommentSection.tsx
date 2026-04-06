@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Comment } from "@/types";
 import { timeAgo } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { toast } from "sonner";
 
 interface Props {
   postId: string;
@@ -20,7 +21,7 @@ export default function CommentSection({ postId, initialComments, currentUserId 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!currentUserId) {
-      alert("댓글을 작성하려면 로그인이 필요해요!");
+      toast.error("댓글을 작성하려면 로그인이 필요해요!");
       return;
     }
     if (!text.trim()) return;
